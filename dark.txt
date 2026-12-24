@@ -1,0 +1,1 @@
+codex-theme-v1:{"variant":"dark","theme":{"surface":"#15182B","ink":"#E6EBFF","accent":"#BEACFF","accentSource":"custom","contrast":60,"opaqueWindows":true,"semanticColors":{"diffAdded":"#69DCC0","diffRemoved":"#FF91AC","skill":"#86DAFF"},"fonts":{"code":null,"ui":null}},"codeThemeId":"catppuccin"}
