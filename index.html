@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Silvermoon · 免费 Codex 主题编辑器。预览深浅主题，调整六种颜色，在浏览器内检查对比度并导出。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Silvermoon · Codex 主题工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% 34%,#292449,transparent 52%),#0e1020;color:#f3f2ff;font:16px/1.75 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:30px 5%}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{padding-bottom:22px;border-bottom:1px solid #ffffff24}a{color:#cbbdff;text-decoration:none}a:hover{text-decoration:underline}strong{font:600 24px Georgia;color:#e0d7ff}article{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:7vh 0}h1{font:normal clamp(48px,6.5vw,82px)/1.12 Georgia;margin:14px 0 10px;letter-spacing:-2px}h2{font-size:24px;margin:0}p,footer{color:#b8bcd7}small,code{font:13px/1.6 Consolas,monospace;letter-spacing:1px}small{color:#a6e5df}button,#start{font:inherit;cursor:pointer;border:1px solid #554f78;background:transparent;color:inherit;padding:9px 18px;border-radius:10px}button[aria-pressed=true]{border-color:#cdbbff;background:#393154}#start{display:inline-block;margin:24px 0;background:#c8b6ff;color:#18132c;font-weight:bold;padding:12px 24px}section{border:1px solid #a89ae655;background:var(--surface);color:var(--ink);padding:26px;border-radius:24px;box-shadow:0 25px 60px #06071266}svg{width:64%;display:block;margin:5px auto}pre{padding:16px;background:color-mix(in srgb,var(--a) 6%,transparent);border-radius:12px;white-space:pre-wrap;font:15px/1.7 Consolas,monospace}#palette{display:flex;gap:6px}i{height:30px;flex:1;border-radius:6px;border:1px solid #8886}footer{border-top:1px solid #ffffff24;padding:22px 0;font-size:14px}
+@media(max-width:760px){article{grid-template-columns:1fr;padding:30px 0;gap:12px}main{padding:20px}section{padding:18px}nav a{font-size:14px}}
+</style></head><body><main>
+<nav><strong>☾　Silvermoon</strong><a href="https://github.com/xixing404-pixel/codex-silvermoon">GitHub ↗</a></nav>
+<article><div><small>01　/　CODEX THEME STUDIO</small>
+<h1>Silvermoon</h1><h2>为 Codex 调一抹月色</h2>
+<p>先选一套配色，再微调六种颜色。<br>实时检查对比度，导出可分享的主题。</p>
+<button id="dark" aria-pressed="true">☾ 月夜</button> <button id="light" aria-pressed="false">☀ 银霜</button><br>
+<a id="start" href="editor.html">进入主题编辑器　→</a></div>
+<section id="card" aria-live="polite"><div class="row"><b id="title"></b><code id="ratio"></code></div>
+<svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="var(--a)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="120" cy="90" r="77" opacity=".33" stroke-dasharray="2 6"/>
+    <path d="M150 22 A72 72 0 1 0 191 104 A64 64 0 1 1 150 22" fill="var(--a)" opacity=".25"/>
+    <path d="M88 111 Q60 87 85 47 L91 73 118 40 Q105 76 121 91 M88 111 Q82 86 91 73 M91 73 L106 93"/>
+    <path d="M70 116 Q105 78 148 106 Q159 92 140 76 L126 81 136 66 118 51 145 58 156 42 158 61 181 78 Q177 88 163 87 C194 153 95 161 69 120 Q125 148 143 119 Q105 128 70 116Z" fill="var(--a)" fill-opacity=".1"/>
+    <path d="M153 71 l7 3 M137 99 Q112 81 111 68 M128 111 Q98 99 81 115 M146 134 Q167 121 159 102"/>
+    <path stroke="var(--b)" d="M186 33v20m-9-10h18 M45 59v12m-6-6h12 M198 125v12m-6-6h12"/>
+    </svg>
+<pre><span style="color:var(--b)">$ review　theme.css</span>
+<span style="color:var(--del)">−  --sky: dusk;</span>
+<span style="color:var(--add)">+  --sky: moonlight;</span></pre>
+<div id="palette"></div></section></article>
+<footer>主题只在浏览器内处理，无需登录。<a href="../moonledger/">Moonledger · 查看会话用量 →</a></footer>
+</main><script>
+const byId=id=>document.getElementById(id);
+function show(mode){
+ const dark=mode==='dark';
+ const colors=dark?['#15182B','#E6EBFF','#BEACFF','#86DAFF','#FF91AC','#69DCC0']:['#F5F7FF','#242842','#6544B6','#086798','#B4315D','#087461'];
+ byId('palette').replaceChildren();
+ ['surface','ink','a','b','del','add'].forEach((key,i)=>{
+   byId('card').style.setProperty('--'+key,colors[i]);
+   const chip=document.createElement('i');chip.style.background=chip.title=colors[i];byId('palette').append(chip);
+ });
+ byId('title').textContent=dark?'月夜 · Moonlight':'银霜 · Frost';
+ byId('ratio').textContent='正文 '+(dark?'14.78':'13.47')+'∶1';
+ byId('start').href='editor.html#'+mode;
+ for(const key of ['light','dark'])byId(key).setAttribute('aria-pressed',key===mode);
+}
+for(const key of ['light','dark'])byId(key).onclick=()=>show(key);
+show('dark');
+</script></body></html>
