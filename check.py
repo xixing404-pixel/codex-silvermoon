@@ -1,13 +1,15 @@
-"""Check both Silvermoon presets using only the Python standard library."""
+"""Check Silvermoon presets or exported themes using only the Python standard library."""
+import argparse
 import json
 import re
+from urllib.parse import unquote
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
 
 def luminance(color):
-    if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+    if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         raise ValueError(color)
     channels = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
     linear = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
@@ -15,12 +17,19 @@ def luminance(color):
     return sum(x * w for x, w in zip(linear, (0.2126, 0.7152, 0.0722)))
 
 
-def check(mode):
-    raw = (ROOT / (mode + ".txt")).read_text(encoding="utf-8").strip()
-    prefix, _, payload = raw.partition(":")
-    preset = json.loads(payload)
-    if prefix != "codex-theme-v1" or preset["variant"] != mode:
-        raise ValueError("Invalid theme header or variant")
+def check_file(path, expected=None):
+    raw = path.read_text(encoding="utf-8-sig").strip()
+    prefix = "codex-theme-v1:"
+    if raw.startswith(prefix):
+        raw = raw[len(prefix):].strip()
+        if not raw.startswith("{"):
+            raw = unquote(raw, errors="strict")
+    elif expected or raw.startswith("codex-theme-"):
+        raise ValueError("Invalid theme header")
+    preset = json.loads(raw)
+    mode = preset["variant"]
+    if mode not in ("dark", "light") or (expected and mode != expected):
+        raise ValueError("Invalid theme variant")
     theme = preset["theme"]
     background = luminance(theme["surface"])
     colors = {"ink": theme["ink"], "accent": theme["accent"]}
@@ -34,6 +43,20 @@ def check(mode):
             raise ValueError(f"Low contrast in {mode} / {name}")
 
 
+def check(mode):
+    check_file(ROOT / (mode + ".txt"), mode)
+
+
 if __name__ == "__main__":
-    for variant in ("dark", "light"):
-        check(variant)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", type=Path, nargs="*", help="v1 themes or JSON files")
+    args = parser.parse_args()
+    failed = False
+    for path in args.files or [ROOT / "dark.txt", ROOT / "light.txt"]:
+        try:
+            print(path.name)
+            check_file(path, None if args.files else path.stem)
+        except (OSError, ValueError, TypeError, KeyError, RecursionError) as error:
+            print(f"FAIL {path.name}: {error}")
+            failed = True
+    raise SystemExit(int(failed))

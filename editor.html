@@ -3,128 +3,340 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>银月龙巢 · 主题编辑器</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Silvermoon · 银月龙巢主题编辑器</title>
 <style>
-* { box-sizing: border-box }
-body { margin: 0; font: 16px/1.6 system-ui, sans-serif; background: #111426; color: #e9ecff }
-main { max-width: 1100px; margin: auto; padding: 28px }
-h1, h2, p { margin: 0 0 12px }
-.muted { color: #b9c0df }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 }
-button, select, input, textarea { font: inherit }
-button, select, .file { border: 1px solid #686f99; border-radius: 9px; padding: 8px 14px; color: #f2efff; background: #282d4b; cursor: pointer }
-button:hover, .file:hover { background: #41486e }
-.grid { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(280px, 1.4fr); gap: 18px }
-.panel { background: #1c2037; border: 1px solid #353b59; border-radius: 16px; padding: 20px }
-.colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
-.colors label { display: flex; align-items: center; justify-content: space-between; gap: 8px }
-input[type=color] { border: 0; width: 52px; height: 36px; cursor: pointer }
-.preview { border-radius: 12px; padding: 24px; min-height: 225px; overflow-wrap: anywhere }
-.sample { padding: 12px; border: 1px solid currentColor; border-radius: 10px; margin: 12px 0 }
-textarea { width: 100%; min-height: 115px; background: #111426; color: #f1f1ff; padding: 10px }
-.status { min-height: 1.6em; color: #d3caff }
-@media (max-width: 700px) { .grid { grid-template-columns: 1fr } main { padding: 16px } }
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#373950;--sub:#b4b6d0;--violet:#c9baff}
+body{margin:0;background:radial-gradient(ellipse at 25% 0,#201f39,transparent 60%),#10111c;color:#f1efff;font:14px/1.55 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1140px;margin:auto;padding:30px 32px}
+header,.row,.actions,.brand,.swatch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+.brand{font:600 22px Georgia;letter-spacing:.3px}
+.brand svg{width:50px;--a:var(--violet);--b:#91e6f7}
+h1,h2,p{margin:0}h1,h2{font-size:16px;font-weight:600}
+h1{border-left:1px solid var(--line);padding-left:17px;margin-left:5px;font:14px system-ui;color:var(--sub)}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border:1px solid #484964;border-radius:9px;background:#24263c;padding:9px 15px}
+button:hover:enabled,select:hover{border-color:var(--violet)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+button:disabled,select:disabled{cursor:default;opacity:.46}
+.primary{color:#211c37;background:var(--violet);border-color:transparent;font-weight:600}
+.grid{display:grid;grid-template-columns: minmax(366px, 4fr) minmax(0, 6fr);gap:18px;margin:24px 0 16px}
+.panel{background:#1a1c2d;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.muted,small{color:var(--sub);font-size:13px}
+select{font-size:13px;padding:6px 9px}
+.swatch{flex-wrap:nowrap;border-bottom:1px solid var(--line);padding:11px 0}
+.swatch label{flex:1;min-width:30px}
+input[type=color]{border:0;padding:0;width:35px;height:35px;background:none;cursor:pointer;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px #ffffff33}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-webkit-color-swatch{border:none}
+input::-moz-color-swatch{border:none}
+.hex,output,textarea,.mono,.sample{font:14px/1.6 Consolas,monospace}
+.hex{background:#111321;border:1px solid var(--line);border-radius:7px;padding:5px 8px;width:90px}
+[aria-invalid=true]{border-color:#ff9aaf}
+output{width:75px;text-align:right;color:#87e3ce;font-size:13px}
+.warn{color:#ffbba2}
+#summary{margin-top:14px}
+.preview{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere;background:var(--surface);color:var(--ink);padding:24px 32px}
+.preview svg{width:164px;display:block;margin:4px auto;--a:var(--accent);--b:var(--skill)}
+.preview h2{text-align:center;font-size:21px;font-weight:500}
+#accentText,.composer b{color:var(--accent)}
+#skillText{color:var(--skill)}
+#addedText{color:var(--diffAdded)}
+#removedText{color:var(--diffRemoved)}
+.sample,.composer{border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;padding:13px 18px}
+.sample{line-height:1.8;margin:18px 0}
+.composer{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.mono{font-size:12px;letter-spacing:1.5px}
+textarea{display:block;width:100%;height:98px;resize:vertical;background:#111321;padding:12px 15px;border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow-wrap:anywhere;font-size:13px}
+#status{color:var(--violet);margin-top:8px;min-height:22px}
+#status.error{color:#ffbba2}
+@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:18px 12px}.panel{padding:16px}.swatch{gap:7px}.preview svg{width:120px}button{padding:8px 11px}header{gap:18px}.brand{font-size:19px}.brand svg{width:38px}h1{padding-left:9px;margin:0}.sample{font-size:13px}}
+@media(max-width:360px){output{width:59px;font-size:12px}.swatch{gap:5px}.hex{width:80px;padding:5px}}
 </style>
 </head>
 <body>
 <main>
-<h1>银月流岚 · 主题编辑器</h1>
-<p class="muted">离线编辑 Codex 主题。导入的其他字段会保留；预览为示意。</p>
-<div class="toolbar">
-<label>导入文件 <input id="file" type="file" accept=".txt,.json,text/plain,application/json"></label>
-<button id="load" type="button">导入文本</button>
-<button id="download" type="button">下载主题</button>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="var(--a)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="120" cy="90" r="77" opacity=".33" stroke-dasharray="2 6"/>
+    <path d="M150 22 A72 72 0 1 0 191 104 A64 64 0 1 1 150 22" fill="var(--a)" opacity=".25"/>
+    <path d="M88 111 Q60 87 85 47 L91 73 118 40 Q105 76 121 91 M88 111 Q82 86 91 73 M91 73 L106 93"/>
+    <path d="M70 116 Q105 78 148 106 Q159 92 140 76 L126 81 136 66 118 51 145 58 156 42 158 61 181 78 Q177 88 163 87 C194 153 95 161 69 120 Q125 148 143 119 Q105 128 70 116Z" fill="var(--a)" fill-opacity=".1"/>
+    <path d="M153 71 l7 3 M137 99 Q112 81 111 68 M128 111 Q98 99 81 115 M146 134 Q167 121 159 102"/>
+    <path stroke="var(--b)" d="M186 33v20m-9-10h18 M45 59v12m-6-6h12 M198 125v12m-6-6h12"/>
+    </svg> Silvermoon <h1>主题编辑器</h1></div>
+<div class="actions">
+<button id="undo" disabled>撤销</button><button id="redo" disabled>重做</button>
+<button id="open">导入文件</button>
+<input id="file" type="file" hidden accept=".txt,.json,text/plain,application/json">
+<button id="download" class="primary">下载主题 ↓</button>
 </div>
+</header>
 <div class="grid">
 <section class="panel">
-<h2>颜色</h2>
-<div class="colors">
-  <label>背景 <input id="surface" type="color"></label>
-  <label>文字 <input id="ink" type="color"></label>
-  <label>强调 <input id="accent" type="color"></label>
-  <label>新增 <input id="diffAdded" type="color"></label>
-  <label>删除 <input id="diffRemoved" type="color"></label>
-  <label>技能 <input id="skill" type="color"></label>
-</div>
+<div class="row"><h2>配色</h2>
+<select id="preset" aria-label="应用预设">
+<option value="">应用预设…</option><option value="dark">月夜 · Dark</option><option value="light">银霜 · Light</option>
+</select></div>
+<div id="colors"></div>
+<p id="summary" class="muted"></p><button id="fix" hidden style="margin-top:10px">修正低对比度颜色</button>
 </section>
-<section class="panel">
-<h2>预览</h2>
-<div id="preview" class="preview">
-<h2 id="accentText">银月流岚</h2>
-<p>一段正文和示例内容。</p>
+<section id="preview" class="panel preview" aria-label="实时预览">
+<div class="row"><b id="accentText">✦　银月龙巢</b><span class="mono" id="variant"></span></div>
+<div><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="var(--a)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="120" cy="90" r="77" opacity=".33" stroke-dasharray="2 6"/>
+    <path d="M150 22 A72 72 0 1 0 191 104 A64 64 0 1 1 150 22" fill="var(--a)" opacity=".25"/>
+    <path d="M88 111 Q60 87 85 47 L91 73 118 40 Q105 76 121 91 M88 111 Q82 86 91 73 M91 73 L106 93"/>
+    <path d="M70 116 Q105 78 148 106 Q159 92 140 76 L126 81 136 66 118 51 145 58 156 42 158 61 181 78 Q177 88 163 87 C194 153 95 161 69 120 Q125 148 143 119 Q105 128 70 116Z" fill="var(--a)" fill-opacity=".1"/>
+    <path d="M153 71 l7 3 M137 99 Q112 81 111 68 M128 111 Q98 99 81 115 M146 134 Q167 121 159 102"/>
+    <path stroke="var(--b)" d="M186 33v20m-9-10h18 M45 59v12m-6-6h12 M198 125v12m-6-6h12"/>
+    </svg><h2>今晚想做点什么？</h2></div>
 <div class="sample">
-<span id="addedText">+ 新增</span> · <span id="removedText">- 删除</span> · <span id="skillText">技能</span>
+<div id="skillText">$ review　·　theme.css</div>
+<div id="removedText">−　--sky: dusk;</div>
+<div id="addedText">+　--sky: moonlight;</div>
 </div>
-</div>
+<div class="row composer">描绘窗边的月光<b>↑</b></div>
 </section>
 </div>
-<p class="status" id="status" role="status"></p>
-<label for="raw">主题文本（粘贴后点导入；调色会更新文本）</label>
-<textarea id="raw" spellcheck="false"></textarea>
-<p class="muted">修改强调色时会将 accentSource 设为 custom。</p>
+<section class="panel">
+<div class="row"><h2><label for="raw">主题文本</label></h2>
+<div class="actions"><button id="cancel" hidden>放弃修改</button><button id="load">导入文本</button><button id="copy">复制主题</button></div></div>
+<textarea id="raw" spellcheck="false" aria-describedby="hint"></textarea>
+<p id="hint" class="muted">仅在本页处理，刷新前请下载。支持 v1 主题串和 JSON。导出会保留额外字段，分享前请检查。</p>
+<div class="row" style="margin-top:12px">
+<p id="compat" class="muted" style="flex:1 1 300px" aria-live="polite"></p>
+<button id="clean" title="用当前深浅预设的默认设置重建主题，只沿用六个色值。可撤销。">仅保留六色</button>
+</div>
+<p id="status" role="status"></p>
+</section>
 </main>
 <script>
+'use strict';
 const $ = id => document.getElementById(id);
 const prefix = 'codex-theme-v1:';
-const mainKeys = ['surface', 'ink', 'accent'];
-const keys = [...mainKeys, 'diffAdded', 'diffRemoved', 'skill'];
-let data = {variant: 'dark', theme: {
-	surface: '#15182B', ink: '#E6EBFF', accent: '#BEACFF',
-	accentSource: 'custom', contrast: 60, opaqueWindows: true,
-	semanticColors: {diffAdded: '#69DCC0', diffRemoved: '#FF91AC', skill: '#86DAFF'},
-	fonts: {code: null, ui: null}, codeThemeId: 'catppuccin'
-}};
-const get = (d, k) => mainKeys.includes(k) ? d.theme[k] : d.theme.semanticColors[k];
-function render() {
-	for (const k of keys) $(k).value = get(data, k);
-	const t = data.theme;
-	$('preview').style.backgroundColor = t.surface;
-	$('preview').style.color = t.ink;
-	$('accentText').style.color = t.accent;
-	$('addedText').style.color = t.semanticColors.diffAdded;
-	$('removedText').style.color = t.semanticColors.diffRemoved;
-	$('skillText').style.color = t.semanticColors.skill;
-	$('raw').value = prefix + JSON.stringify(data);
+const presets = {dark:{"variant":"dark","theme":{"surface":"#15182B","ink":"#E6EBFF","accent":"#BEACFF","accentSource":"custom","contrast":60,"opaqueWindows":true,"semanticColors":{"diffAdded":"#69DCC0","diffRemoved":"#FF91AC","skill":"#86DAFF"},"fonts":{"code":null,"ui":null}},"codeThemeId":"catppuccin"}, light:{"variant":"light","theme":{"surface":"#F5F7FF","ink":"#242842","accent":"#6544B6","accentSource":"custom","contrast":45,"opaqueWindows":true,"semanticColors":{"diffAdded":"#087461","diffRemoved":"#B4315D","skill":"#086798"},"fonts":{"code":null,"ui":null}},"codeThemeId":"catppuccin"}};
+const labels = {surface:'背景', ink:'正文', accent:'强调', diffAdded:'新增', diffRemoved:'删除', skill:'技能'};
+const keys = Object.keys(labels);
+const group = (d,k) => ['surface','ink','accent'].includes(k) ? d.theme : d.theme?.semanticColors;
+const get = (d,k) => group(d,k)?.[k];
+const isColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const serialize = d => prefix + JSON.stringify(d);
+const limit = 256 * 1024;
+// Compatibility snapshot for desktop 26.1218.6710.0. Future IDs remain editable.
+const knownIds = new Set(('ayu catppuccin codex dracula everforest github gruvbox linear lobster material '+
+  'matrix monokai absolutely night-owl nord notion og oscurange one proof raycast rose-pine sentry solarized '+
+  'temple tokyo-night vercel vscode-plus xcode').split(' '));
+function compatibility(d) {
+  const t = d.theme, issues = [];
+  if (!knownIds.has(d.codeThemeId)) issues.push('代码主题 ID');
+  if (t.contrast !== null && (!Number.isInteger(t.contrast) || t.contrast < 0 || t.contrast > 100)) issues.push('对比度参数');
+  if (typeof t.opaqueWindows !== 'boolean') issues.push('窗口透明度参数');
+  if (!['code','ui'].every(k => t.fonts?.[k] === null || typeof t.fonts?.[k] === 'string')) issues.push('字体字段');
+  if (![undefined,'custom','chatgpt'].includes(t.accentSource)) issues.push('强调色来源');
+  return issues;
 }
-function importText(s) {
-	try {
-		const raw = s.trim();
-		const obj = JSON.parse(raw.startsWith(prefix) ? raw.slice(prefix.length) : raw);
-		if (!['dark', 'light'].includes(obj.variant) ||
-			keys.some(k => typeof get(obj, k) !== 'string' || !/^#[0-9a-f]{6}$/i.test(get(obj, k)))) {
-			throw new Error('invalid theme');
-		}
-		data = obj;
-		render();
-		$('status').textContent = '导入成功';
-	} catch (e) {
-		$('status').textContent = '导入失败：需要 light/dark 和六个 #RRGGBB 颜色。';
-	}
+function parseTheme(text) {
+  if (new Blob([text]).size > limit) throw Error('主题不能超过 256 KiB');
+  const s = text.trim();
+  if (s.startsWith('codex-theme-') && !s.startsWith(prefix)) throw Error('仅支持 codex-theme-v1');
+  let d;
+  try {
+    const payload = s.startsWith(prefix) ? s.slice(prefix.length).trim() : s;
+    d = JSON.parse(s.startsWith(prefix) && !payload.startsWith('{') ? decodeURIComponent(payload) : payload);
+  }
+  catch { throw Error('请检查 JSON 或主题前缀'); }
+  if (!['dark','light'].includes(d?.variant)) throw Error('variant 必须是 dark 或 light');
+  for (const k of keys) if (!isColor(get(d,k))) throw Error(labels[k]+' '+k+' 需要 #RRGGBB');
+  // Migrate the original editor's misplaced field without overriding a valid root ID.
+  if (!Object.hasOwn(d,'codeThemeId') && typeof d.theme.codeThemeId === 'string') {
+    d.codeThemeId = d.theme.codeThemeId;
+    delete d.theme.codeThemeId;
+  }
+  if (new Blob([serialize(d)]).size > limit) throw Error('导出内容超过 256 KiB');
+  return d;
+}
+function luminance(hex) {
+  const [r,g,b] = hex.slice(1).match(/../g).map(pair => {
+    const c = parseInt(pair,16)/255;
+    return c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
+  });
+  return .2126*r + .7152*g + .0722*b;
+}
+let data = structuredClone(presets.dark);
+const historyStack = [], future = [];
+let draft = false, invalid = '', busy = false;
+function status(message, error=false) {
+  $('status').textContent = message;
+  $('status').classList.toggle('error',error);
+}
+function controls() {
+  const locked = busy || draft || !!invalid;
+  for (const id of ['open','preset','copy','download','clean','fix']) $(id).disabled = locked;
+  $('redo').disabled = locked || !future.length;
+  $('undo').disabled = locked || !historyStack.length;
+  $('cancel').hidden = !draft && !invalid;
+  $('load').disabled = busy || !!invalid;
+  $('raw').readOnly = busy || !!invalid;
+  for (const k of keys) {
+    $(k).disabled = locked;
+    $(k+'Hex').disabled = busy || draft || (!!invalid && invalid !== k);
+  }
+}
+function render() {
+  const bg = luminance(data.theme.surface);
+  const low = [];
+  for (const k of keys) {
+    const value = get(data,k);
+    $(k).value = value;
+    const hex = $(k+'Hex');
+    if (hex.value !== value.toUpperCase()) hex.value = value.toUpperCase();
+    hex.removeAttribute('aria-invalid');
+    $('preview').style.setProperty('--'+k,value);
+    if (k === 'surface') continue;
+    const lum = luminance(value);
+    const ratio = (Math.max(lum,bg)+.05)/(Math.min(lum,bg)+.05);
+    const out = $(k+'Ratio');
+    out.textContent = ratio.toFixed(2)+'∶1';
+    out.classList.toggle('warn',ratio < 4.5);
+    if (ratio < 4.5) low.push(labels[k]);
+  }
+  $('summary').textContent = low.length ? '低于 4.5∶1 的颜色有 '+low.join('、') : '全部 5 种前景色与背景的对比度均达到 4.5∶1';
+  $('fix').hidden = !low.length;
+  $('summary').classList.toggle('warn',!!low.length);
+  $('variant').textContent = 'PREVIEW / '+data.variant.toUpperCase();
+  const issues = compatibility(data);
+  const target = data.variant === 'dark' ? '深色' : '浅色';
+  $('compat').textContent = issues.length
+    ? '当前客户端可能不接受以下字段：'+issues.join('、')+'。可用「仅保留六色」重建后导入'+target+'主题。'
+    : '请导入客户端的'+target+'主题。「仅保留六色」会重置字体、代码主题和所有附加设置，可撤销。';
+  $('compat').classList.toggle('warn',issues.length > 0);
+  $('raw').value = serialize(data);
+  draft = false;
+  invalid = '';
+  controls();
+}
+function replace(next, message) {
+  const before = JSON.stringify(data);
+  if (before !== JSON.stringify(next)) {
+    future.length = 0;
+    historyStack.push(before);
+    if (historyStack.length > 30) historyStack.shift();
+  }
+  data = next;
+  render();
+  status(message);
+}
+function importText(text) {
+  try { replace(parseTheme(text),'导入成功，可撤销。'); }
+  catch (e) { status('导入失败，当前主题未变。'+e.message,true); }
+}
+function updateColor(k,value) {
+  const next = JSON.parse(JSON.stringify(data));
+  group(next,k)[k] = value.toUpperCase();
+  if (k === 'accent') next.theme.accentSource = 'custom';
+  if (new Blob([serialize(next)]).size > limit) {
+    render();
+    return status('修改后超过 256 KiB，请先精简额外字段。',true);
+  }
+  replace(next,'已更新'+labels[k]+'色。');
 }
 for (const k of keys) {
-	$(k).oninput = () => {
-		const group = mainKeys.includes(k) ? data.theme : data.theme.semanticColors;
-		group[k] = $(k).value;
-		if (k === 'accent') data.theme.accentSource = 'custom';
-		render();
-	};
+  const row = document.createElement('div');
+  row.className = 'swatch';
+  row.innerHTML = '<input type="color" id="'+k+'" aria-label="'+labels[k]+'取色器">'+
+    '<label for="'+k+'Hex">'+labels[k]+'</label>'+
+    '<input class="hex" id="'+k+'Hex" spellcheck="false" autocomplete="off">'+
+    '<output id="'+k+'Ratio" for="'+k+'Hex surfaceHex">'+(k==='surface'?'对比度':'')+'</output>';
+  $('colors').append(row);
+  $(k).oninput = () => updateColor(k,$(k).value);
+  const hex = $(k+'Hex');
+  hex.oninput = () => {
+    const value = hex.value.trim().replace(/^#?/,'#');
+    if (isColor(value)) return updateColor(k,value);
+    invalid = k;
+    $('summary').textContent = '请输入六位 HEX 颜色，或按 Esc 取消。';
+    hex.setAttribute('aria-invalid','true');
+    controls();
+    status('请输入六位十六进制颜色，如 #BEACFF。按 Esc 放弃修改。',true);
+  };
+  hex.onkeydown = e => { if (e.key === 'Escape') $('cancel').click(); };
 }
+$('preset').onchange = e => {
+  const key = e.target.value;
+  if (key) replace(structuredClone(presets[key]),'已应用预设，可撤销。');
+  e.target.value = '';
+};
+$('undo').onclick = () => { future.push(JSON.stringify(data)); data = JSON.parse(historyStack.pop()); render(); status('已撤销。'); };
+$('redo').onclick = () => {
+  historyStack.push(JSON.stringify(data));
+  data = JSON.parse(future.pop());
+  render();
+  status('已重做。');
+};
+// Walk toward black and white. Prefer the smallest passing RGB displacement.
+function readable(value,bg) {
+  const rgb = value.slice(1).match(/../g).map(x=>parseInt(x,16));
+  let best = value, distance = Infinity;
+  for (const end of [0,255]) {
+    for (let step=0; step<=255; step++) {
+      const mix = rgb.map(x=>Math.round(x+(end-x)*step/255));
+      const candidate = '#'+mix.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+      const l = luminance(candidate);
+      if ((Math.max(l,bg)+.05)/(Math.min(l,bg)+.05)<4.5) continue;
+      if (!step) return value;
+      const delta = mix.reduce((sum,x,i)=>sum+(x-rgb[i])**2,0);
+      if (delta<distance) { best=candidate; distance=delta; }
+      break;
+    }
+  }
+  return best;
+}
+$('fix').onclick = () => {
+  const next=structuredClone(data);
+  const bg=luminance(data.theme.surface);
+  for (const k of keys.slice(1)) group(next,k)[k]=readable(get(data,k),bg);
+  if (next.theme.accent!==data.theme.accent) next.theme.accentSource='custom';
+  if (new Blob([serialize(next)]).size>limit) return status('请先精简额外字段。',true);
+  replace(next,'已修正低对比度颜色，背景保持不变。');
+};
+$('clean').onclick = () => {
+  const next = structuredClone(presets[data.variant]);
+  for (const k of keys) group(next,k)[k] = get(data,k);
+  replace(next,'已使用当前六色和预设默认参数重建主题。');
+};
+$('raw').oninput = () => {
+  draft = $('raw').value !== serialize(data);
+  controls();
+  status(draft ? '文本待导入。请先导入文本或放弃修改。' : '');
+};
+$('cancel').onclick = () => { render(); status('已恢复当前主题。'); };
 $('load').onclick = () => importText($('raw').value);
+$('open').onclick = () => $('file').click();
 $('file').onchange = async e => {
-	const f = e.target.files[0];
-	if (!f) return;
-	try { importText(await f.text()); }
-	catch (err) { $('status').textContent = '读取文件失败'; }
-	e.target.value = '';
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || busy || draft || invalid) return;
+  if (f.size > limit) return status('主题不能超过 256 KiB。',true);
+  busy = true;
+  controls();
+  try { importText(await f.text()); }
+  catch { status('读取文件失败。',true); }
+  finally { busy = false; controls(); }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(serialize(data)); status('已复制主题。'); }
+  catch { $('raw').select(); status('浏览器未允许复制。已选中文本，请手动复制。'); }
 };
 $('download').onclick = () => {
-	const blob = new Blob([prefix + JSON.stringify(data)], {type: 'text/plain;charset=utf-8'});
-	const url = URL.createObjectURL(blob);
-	const a = document.createElement('a');
-	a.href = url;
-	a.download = 'codex-theme.txt';
-	a.click();
-	setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([serialize(data)],{type:'text/plain;charset=utf-8'}));
+  a.download = 'silvermoon-'+data.variant+'.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  status('已请求下载主题。');
 };
 render();
 </script>
