@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no">
 <head>
 <meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -54,7 +54,7 @@ textarea{display:block;width:100%;height:98px;resize:vertical;background:#111321
 #status.error{color:#ffbba2}
 @media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:18px 12px}.panel{padding:16px}.swatch{gap:7px}.preview svg{width:120px}button{padding:8px 11px}header{gap:18px}.brand{font-size:19px}.brand svg{width:38px}h1{padding-left:9px;margin:0}.sample{font-size:13px}}
 @media(max-width:360px){output{width:59px;font-size:12px}.swatch{gap:5px}.hex{width:80px;padding:5px}}
-</style>
+#language{font:600 14px system-ui;padding:8px 13px}html[lang=en] .swatch{gap:5px}html[lang=en] .swatch label{font-size:13px}html[lang=en] .hex{width:80px;padding:5px}html[lang=en] .swatch output{width:63px}@media(max-width:420px){html[lang=en] .swatch label{font-size:12px}html[lang=en] .swatch output{width:54px;font-size:11px}html[lang=en] button{font-size:13px}html[lang=en] .stats div{min-width:100px}}</style>
 </head>
 <body>
 <main>
@@ -68,7 +68,7 @@ textarea{display:block;width:100%;height:98px;resize:vertical;background:#111321
     <path stroke="var(--b)" d="M186 33v20m-9-10h18 M45 59v12m-6-6h12 M198 125v12m-6-6h12"/>
     </svg> Silvermoon <h1>主题编辑器</h1></div>
 <div class="actions">
-<button id="undo" disabled>撤销</button><button id="redo" disabled>重做</button>
+<button type="button" id="language" translate="no">English</button><button id="undo" disabled>撤销</button><button id="redo" disabled>重做</button>
 <button id="open">导入文件</button>
 <input id="file" type="file" hidden accept=".txt,.json,text/plain,application/json">
 <button id="download" class="primary">下载主题 ↓</button>
@@ -339,6 +339,344 @@ $('download').onclick = () => {
   status('已请求下载主题。');
 };
 render();
+// Translate only UI text. File contents and form values never enter the dictionary.
+const uiWords = [
+ [
+  "仅在本页处理，刷新前请下载。支持 v1 主题串和 JSON。导出会保留额外字段，分享前请检查。",
+  "Download before refreshing. This page reads v1 theme strings and JSON locally. Review extra fields before sharing them."
+ ],
+ [
+  "请输入六位十六进制颜色，如 #BEACFF。按 Esc 放弃修改。",
+  "Enter six HEX digits, e.g. #BEACFF. Press Esc to cancel."
+ ],
+ [
+  "主题。「仅保留六色」会重置字体、代码主题和所有附加设置，可撤销。",
+  " mode. Keep colors only resets fonts, code theme and extra settings. You can undo it."
+ ],
+ [
+  "用当前深浅预设的默认设置重建主题，只沿用六个色值。可撤销。",
+  "Rebuild from preset defaults with your six colors. You can undo this."
+ ],
+ [
+  "全部 5 种前景色与背景的对比度均达到 4.5∶1",
+  "All five foreground colors meet 4.5∶1 against this background."
+ ],
+ [
+  "variant 必须是 dark 或 light",
+  "Variant must be dark or light"
+ ],
+ [
+  "修改后超过 256 KiB，请先精简额外字段。",
+  "Over 256 KiB. Remove extra fields first."
+ ],
+ [
+  "请输入六位 HEX 颜色，或按 Esc 取消。",
+  "Enter six HEX digits or press Esc to cancel."
+ ],
+ [
+  "Silvermoon · 银月龙巢主题编辑器",
+  "Silvermoon · Theme Editor"
+ ],
+ [
+  "浏览器未允许复制。已选中文本，请手动复制。",
+  "Clipboard unavailable. Copy the selected text manually."
+ ],
+ [
+  "已使用当前六色和预设默认参数重建主题。",
+  "Rebuilt using the six colors and preset defaults."
+ ],
+ [
+  "仅支持 codex-theme-v1",
+  "Only codex-theme-v1 is supported"
+ ],
+ [
+  "文本待导入。请先导入文本或放弃修改。",
+  "Import or discard pending text before editing."
+ ],
+ [
+  "已修正低对比度颜色，背景保持不变。",
+  "Contrast fixed. The background is unchanged."
+ ],
+ [
+  "当前客户端可能不接受以下字段：",
+  "Check compatibility with your client: "
+ ],
+ [
+  "。可用「仅保留六色」重建后导入",
+  ". Use Keep colors only, then import as "
+ ],
+ [
+  "主题不能超过 256 KiB",
+  "Themes must be 256 KiB or smaller"
+ ],
+ [
+  "请检查 JSON 或主题前缀",
+  "Check the JSON or theme prefix"
+ ],
+ [
+  "导出内容超过 256 KiB",
+  "Export exceeds 256 KiB"
+ ],
+ [
+  "低于 4.5∶1 的颜色有",
+  "Below 4.5∶1"
+ ],
+ [
+  "导入失败，当前主题未变。",
+  "Import failed. Your theme is unchanged. "
+ ],
+ [
+  "银霜 · Light",
+  "Frost · Light"
+ ],
+ [
+  "需要 #RRGGBB",
+  "requires #RRGGBB"
+ ],
+ [
+  "已应用预设，可撤销。",
+  "Preset applied. You can undo it."
+ ],
+ [
+  "月夜 · Dark",
+  "Moonlight · Dark"
+ ],
+ [
+  "导入成功，可撤销。",
+  "Theme imported. You can undo it."
+ ],
+ [
+  "请先精简额外字段。",
+  "Remove extra fields first."
+ ],
+ [
+  "修正低对比度颜色",
+  "Fix low contrast"
+ ],
+ [
+  "今晚想做点什么？",
+  "What will you build tonight?"
+ ],
+ [
+  "已恢复当前主题。",
+  "Current theme restored."
+ ],
+ [
+  "已请求下载主题。",
+  "Theme download requested."
+ ],
+ [
+  "描绘窗边的月光",
+  "Describe moonlight at the window"
+ ],
+ [
+  "代码主题 ID",
+  "code theme ID"
+ ],
+ [
+  "窗口透明度参数",
+  "window opacity"
+ ],
+ [
+  "请导入客户端的",
+  "Import into the client in "
+ ],
+ [
+  "读取文件失败。",
+  "Could not read the file."
+ ],
+ [
+  "已复制主题。",
+  "Theme copied."
+ ],
+ [
+  "主题编辑器",
+  "Theme editor"
+ ],
+ [
+  "仅保留六色",
+  "Keep colors only"
+ ],
+ [
+  "对比度参数",
+  "contrast setting"
+ ],
+ [
+  "强调色来源",
+  "accent source"
+ ],
+ [
+  "导入文件",
+  "Import file"
+ ],
+ [
+  "下载主题",
+  "Download theme"
+ ],
+ [
+  "应用预设",
+  "Apply preset"
+ ],
+ [
+  "实时预览",
+  "Live preview"
+ ],
+ [
+  "银月龙巢",
+  "Silvermoon"
+ ],
+ [
+  "主题文本",
+  "Theme string"
+ ],
+ [
+  "放弃修改",
+  "Discard edits"
+ ],
+ [
+  "导入文本",
+  "Import text"
+ ],
+ [
+  "复制主题",
+  "Copy theme"
+ ],
+ [
+  "字体字段",
+  "font settings"
+ ],
+ [
+  "已撤销。",
+  "Undone."
+ ],
+ [
+  "已重做。",
+  "Redone."
+ ],
+ [
+  "主题。",
+  " mode."
+ ],
+ [
+  "已更新",
+  "Updated: "
+ ],
+ [
+  "取色器",
+  " color picker"
+ ],
+ [
+  "对比度",
+  "Ratio"
+ ],
+ [
+  "撤销",
+  "Undo"
+ ],
+ [
+  "重做",
+  "Redo"
+ ],
+ [
+  "配色",
+  "Palette"
+ ],
+ [
+  "深色",
+  "dark"
+ ],
+ [
+  "浅色",
+  "light"
+ ],
+ [
+  "色。",
+  "."
+ ],
+ [
+  "背景",
+  "Surface"
+ ],
+ [
+  "正文",
+  "Text"
+ ],
+ [
+  "强调",
+  "Accent"
+ ],
+ [
+  "新增",
+  "Added"
+ ],
+ [
+  "删除",
+  "Removed"
+ ],
+ [
+  "技能",
+  "Skill"
+ ],
+ [
+  "、",
+  ", "
+ ],
+ [
+  "。",
+  "."
+ ]
+];
+const uiOriginal = new WeakMap();
+const uiLang = new URLSearchParams(location.search).get('lang');
+let english = uiLang === 'en' || (uiLang !== 'zh' && location.protocol==='https:' && !navigator.language.startsWith('zh'));
+function translateLabel(text) {
+  for (const [zh,en] of uiWords) text = text.replaceAll(zh,en);
+  return text;
+}
+function localizeNode(node) {
+  if (!node.parentElement || node.parentElement.closest('script,style,textarea,pre')) return;
+  const old=uiOriginal.get(node);
+  const original=old && old.shown===node.data ? old.original : node.data;
+  if (!/[一-鿿、。]/.test(original)) return;
+  const shown=english ? translateLabel(original) : original;
+  uiOriginal.set(node,{original,shown});
+  if (node.data!==shown) node.data=shown;
+}
+function localizeTree(root) {
+  if (root.nodeType===3) return localizeNode(root);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()) localizeNode(walker.currentNode);
+}
+function applyLanguage(){
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.getElementById('language').textContent=english?'中文':'English';
+  localizeTree(document);
+  for(const el of document.querySelectorAll('[aria-label],[title]')){
+    for(const attr of ['aria-label','title']){
+      if(!el.hasAttribute(attr))continue;
+      const key='data-zh-'+attr;
+      if(!el.hasAttribute(key))el.setAttribute(key,el.getAttribute(attr));
+      el.setAttribute(attr,english?translateLabel(el.getAttribute(key)):el.getAttribute(key));
+    }
+  }
+  for(const el of document.links){
+    if(el.getAttribute('href').startsWith('https://github.com/'))continue;
+    const href=el.getAttribute('href').split('#');
+    el.setAttribute('href',href[0].split('?')[0]+'?lang='+(english?'en':'zh')+(href.length>1?'#'+href[1]:''));
+  }
+}
+document.getElementById('language').onclick=()=>{
+  english=!english;
+  if(location.protocol==='https:')history.replaceState(null,'','?lang='+(english?'en':'zh')+location.hash);
+  applyLanguage();
+};
+applyLanguage();
+new MutationObserver(changes=>{
+  for(const change of changes){
+    if(change.type==='characterData')localizeNode(change.target);
+    else for(const node of change.addedNodes)localizeTree(node);
+  }
+}).observe(document.body,{subtree:true,childList:true,characterData:true});
 </script>
 </body>
 </html>

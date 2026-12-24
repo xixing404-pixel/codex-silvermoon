@@ -1,6 +1,6 @@
 # Silvermoon · 银月龙巢
 
-[在线调色 · Try the editor](https://xixing404-pixel.github.io/codex-silvermoon/) · 数据在浏览器内处理，敏感内容建议使用离线版。
+[在线调色 · Try the editor](https://xixing404-pixel.github.io/codex-silvermoon/) · [English demo](https://xixing404-pixel.github.io/codex-silvermoon/?lang=en) · 数据在浏览器内处理，敏感内容建议使用离线版。
 
 离线编辑 Codex 主题，实时查看配色和对比度。无需安装依赖或登录。
 

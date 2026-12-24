@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN" translate="no"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Silvermoon · 免费 Codex 主题编辑器。预览深浅主题，调整六种颜色，在浏览器内检查对比度并导出。">
@@ -8,8 +8,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% 34%,#292449,transparent 52%),#0e1020;color:#f3f2ff;font:16px/1.75 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:30px 5%}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{padding-bottom:22px;border-bottom:1px solid #ffffff24}a{color:#cbbdff;text-decoration:none}a:hover{text-decoration:underline}strong{font:600 24px Georgia;color:#e0d7ff}article{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:7vh 0}h1{font:normal clamp(48px,6.5vw,82px)/1.12 Georgia;margin:14px 0 10px;letter-spacing:-2px}h2{font-size:24px;margin:0}p,footer{color:#b8bcd7}small,code{font:13px/1.6 Consolas,monospace;letter-spacing:1px}small{color:#a6e5df}button,#start{font:inherit;cursor:pointer;border:1px solid #554f78;background:transparent;color:inherit;padding:9px 18px;border-radius:10px}button[aria-pressed=true]{border-color:#cdbbff;background:#393154}#start{display:inline-block;margin:24px 0;background:#c8b6ff;color:#18132c;font-weight:bold;padding:12px 24px}section{border:1px solid #a89ae655;background:var(--surface);color:var(--ink);padding:26px;border-radius:24px;box-shadow:0 25px 60px #06071266}svg{width:64%;display:block;margin:5px auto}pre{padding:16px;background:color-mix(in srgb,var(--a) 6%,transparent);border-radius:12px;white-space:pre-wrap;font:15px/1.7 Consolas,monospace}#palette{display:flex;gap:6px}i{height:30px;flex:1;border-radius:6px;border:1px solid #8886}footer{border-top:1px solid #ffffff24;padding:22px 0;font-size:14px}
 @media(max-width:760px){article{grid-template-columns:1fr;padding:30px 0;gap:12px}main{padding:20px}section{padding:18px}nav a{font-size:14px}}
-</style></head><body><main>
-<nav><strong>☾　Silvermoon</strong><a href="https://github.com/xixing404-pixel/codex-silvermoon">GitHub ↗</a></nav>
+#language{font:600 14px system-ui;padding:8px 13px}html[lang=en] .swatch{gap:5px}html[lang=en] .swatch label{font-size:13px}html[lang=en] .hex{width:80px;padding:5px}html[lang=en] .swatch output{width:63px}@media(max-width:420px){html[lang=en] .swatch label{font-size:12px}html[lang=en] .swatch output{width:54px;font-size:11px}html[lang=en] button{font-size:13px}html[lang=en] .stats div{min-width:100px}}</style></head><body><main>
+<nav><strong>☾　Silvermoon</strong><button type="button" id="language" translate="no">English</button><a href="https://github.com/xixing404-pixel/codex-silvermoon">GitHub ↗</a></nav>
 <article><div><small>01　/　CODEX THEME STUDIO</small>
 <h1>Silvermoon</h1><h2>为 Codex 调一抹月色</h2>
 <p>先选一套配色，再微调六种颜色。<br>实时检查对比度，导出可分享的主题。</p>
@@ -41,9 +41,111 @@ function show(mode){
  });
  byId('title').textContent=dark?'月夜 · Moonlight':'银霜 · Frost';
  byId('ratio').textContent='正文 '+(dark?'14.78':'13.47')+'∶1';
- byId('start').href='editor.html#'+mode;
+ byId('start').href='editor.html'+(document.documentElement.lang==='en'?'?lang=en':'?lang=zh')+'#'+mode;
  for(const key of ['light','dark'])byId(key).setAttribute('aria-pressed',key===mode);
 }
 for(const key of ['light','dark'])byId(key).onclick=()=>show(key);
 show('dark');
+// Translate only UI text. File contents and form values never enter the dictionary.
+const uiWords = [
+ [
+  "Silvermoon · Codex 主题工作室",
+  "Silvermoon · Codex Theme Studio"
+ ],
+ [
+  "实时检查对比度，导出可分享的主题。",
+  "Check contrast as you edit, then export your theme."
+ ],
+ [
+  "主题只在浏览器内处理，无需登录。",
+  "Your theme stays in this browser. No sign-in required."
+ ],
+ [
+  "先选一套配色，再微调六种颜色。",
+  "Choose a palette and fine-tune six colors."
+ ],
+ [
+  "月夜 · Moonlight",
+  "Moonlight · Dark"
+ ],
+ [
+  "为 Codex 调一抹月色",
+  "Give Codex a moonlit palette"
+ ],
+ [
+  "银霜 · Frost",
+  "Frost · Light"
+ ],
+ [
+  "进入主题编辑器",
+  "Open the editor"
+ ],
+ [
+  "查看会话用量",
+  "Explore token usage"
+ ],
+ [
+  "☾ 月夜",
+  "☾ Moonlight"
+ ],
+ [
+  "☀ 银霜",
+  "☀ Frost"
+ ],
+ [
+  "正文",
+  "Text contrast"
+ ]
+];
+const uiOriginal = new WeakMap();
+const uiLang = new URLSearchParams(location.search).get('lang');
+let english = uiLang === 'en' || (uiLang !== 'zh' && location.protocol==='https:' && !navigator.language.startsWith('zh'));
+function translateLabel(text) {
+  for (const [zh,en] of uiWords) text = text.replaceAll(zh,en);
+  return text;
+}
+function localizeNode(node) {
+  if (!node.parentElement || node.parentElement.closest('script,style,textarea,pre')) return;
+  const old=uiOriginal.get(node);
+  const original=old && old.shown===node.data ? old.original : node.data;
+  if (!/[一-鿿、。]/.test(original)) return;
+  const shown=english ? translateLabel(original) : original;
+  uiOriginal.set(node,{original,shown});
+  if (node.data!==shown) node.data=shown;
+}
+function localizeTree(root) {
+  if (root.nodeType===3) return localizeNode(root);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()) localizeNode(walker.currentNode);
+}
+function applyLanguage(){
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.getElementById('language').textContent=english?'中文':'English';
+  localizeTree(document);
+  for(const el of document.querySelectorAll('[aria-label],[title]')){
+    for(const attr of ['aria-label','title']){
+      if(!el.hasAttribute(attr))continue;
+      const key='data-zh-'+attr;
+      if(!el.hasAttribute(key))el.setAttribute(key,el.getAttribute(attr));
+      el.setAttribute(attr,english?translateLabel(el.getAttribute(key)):el.getAttribute(key));
+    }
+  }
+  for(const el of document.links){
+    if(el.getAttribute('href').startsWith('https://github.com/'))continue;
+    const href=el.getAttribute('href').split('#');
+    el.setAttribute('href',href[0].split('?')[0]+'?lang='+(english?'en':'zh')+(href.length>1?'#'+href[1]:''));
+  }
+}
+document.getElementById('language').onclick=()=>{
+  english=!english;
+  if(location.protocol==='https:')history.replaceState(null,'','?lang='+(english?'en':'zh')+location.hash);
+  applyLanguage();
+};
+applyLanguage();
+new MutationObserver(changes=>{
+  for(const change of changes){
+    if(change.type==='characterData')localizeNode(change.target);
+    else for(const node of change.addedNodes)localizeTree(node);
+  }
+}).observe(document.body,{subtree:true,childList:true,characterData:true});
 </script></body></html>
