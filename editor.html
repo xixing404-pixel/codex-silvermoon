@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>银月龙巢 · 主题编辑器</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.6 system-ui, sans-serif; background: #111426; color: #e9ecff }
+main { max-width: 1100px; margin: auto; padding: 28px }
+h1, h2, p { margin: 0 0 12px }
+.muted { color: #b9c0df }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 }
+button, select, input, textarea { font: inherit }
+button, select, .file { border: 1px solid #686f99; border-radius: 9px; padding: 8px 14px; color: #f2efff; background: #282d4b; cursor: pointer }
+button:hover, .file:hover { background: #41486e }
+.grid { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(280px, 1.4fr); gap: 18px }
+.panel { background: #1c2037; border: 1px solid #353b59; border-radius: 16px; padding: 20px }
+.colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.colors label { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+input[type=color] { border: 0; width: 52px; height: 36px; cursor: pointer }
+.preview { border-radius: 12px; padding: 24px; min-height: 225px; overflow-wrap: anywhere }
+.sample { padding: 12px; border: 1px solid currentColor; border-radius: 10px; margin: 12px 0 }
+textarea { width: 100%; min-height: 115px; background: #111426; color: #f1f1ff; padding: 10px }
+.status { min-height: 1.6em; color: #d3caff }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr } main { padding: 16px } }
+</style>
+</head>
+<body>
+<main>
+<h1>银月流岚 · 主题编辑器</h1>
+<p class="muted">离线编辑 Codex 主题。导入的其他字段会保留；预览为示意。</p>
+<div class="toolbar">
+<label>导入文件 <input id="file" type="file" accept=".txt,.json,text/plain,application/json"></label>
+<button id="load" type="button">导入文本</button>
+<button id="download" type="button">下载主题</button>
+</div>
+<div class="grid">
+<section class="panel">
+<h2>颜色</h2>
+<div class="colors">
+  <label>背景 <input id="surface" type="color"></label>
+  <label>文字 <input id="ink" type="color"></label>
+  <label>强调 <input id="accent" type="color"></label>
+  <label>新增 <input id="diffAdded" type="color"></label>
+  <label>删除 <input id="diffRemoved" type="color"></label>
+  <label>技能 <input id="skill" type="color"></label>
+</div>
+</section>
+<section class="panel">
+<h2>预览</h2>
+<div id="preview" class="preview">
+<h2 id="accentText">银月流岚</h2>
+<p>一段正文和示例内容。</p>
+<div class="sample">
+<span id="addedText">+ 新增</span> · <span id="removedText">- 删除</span> · <span id="skillText">技能</span>
+</div>
+</div>
+</section>
+</div>
+<p class="status" id="status" role="status"></p>
+<label for="raw">主题文本（粘贴后点导入；调色会更新文本）</label>
+<textarea id="raw" spellcheck="false"></textarea>
+<p class="muted">修改强调色时会将 accentSource 设为 custom。</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const prefix = 'codex-theme-v1:';
+const mainKeys = ['surface', 'ink', 'accent'];
+const keys = [...mainKeys, 'diffAdded', 'diffRemoved', 'skill'];
+let data = {variant: 'dark', theme: {
+	surface: '#15182B', ink: '#E6EBFF', accent: '#BEACFF',
+	accentSource: 'custom', contrast: 60, opaqueWindows: true,
+	semanticColors: {diffAdded: '#69DCC0', diffRemoved: '#FF91AC', skill: '#86DAFF'},
+	fonts: {code: null, ui: null}, codeThemeId: 'catppuccin'
+}};
+const get = (d, k) => mainKeys.includes(k) ? d.theme[k] : d.theme.semanticColors[k];
+function render() {
+	for (const k of keys) $(k).value = get(data, k);
+	const t = data.theme;
+	$('preview').style.backgroundColor = t.surface;
+	$('preview').style.color = t.ink;
+	$('accentText').style.color = t.accent;
+	$('addedText').style.color = t.semanticColors.diffAdded;
+	$('removedText').style.color = t.semanticColors.diffRemoved;
+	$('skillText').style.color = t.semanticColors.skill;
+	$('raw').value = prefix + JSON.stringify(data);
+}
+function importText(s) {
+	try {
+		const raw = s.trim();
+		const obj = JSON.parse(raw.startsWith(prefix) ? raw.slice(prefix.length) : raw);
+		if (!['dark', 'light'].includes(obj.variant) ||
+			keys.some(k => typeof get(obj, k) !== 'string' || !/^#[0-9a-f]{6}$/i.test(get(obj, k)))) {
+			throw new Error('invalid theme');
+		}
+		data = obj;
+		render();
+		$('status').textContent = '导入成功';
+	} catch (e) {
+		$('status').textContent = '导入失败：需要 light/dark 和六个 #RRGGBB 颜色。';
+	}
+}
+for (const k of keys) {
+	$(k).oninput = () => {
+		const group = mainKeys.includes(k) ? data.theme : data.theme.semanticColors;
+		group[k] = $(k).value;
+		if (k === 'accent') data.theme.accentSource = 'custom';
+		render();
+	};
+}
+$('load').onclick = () => importText($('raw').value);
+$('file').onchange = async e => {
+	const f = e.target.files[0];
+	if (!f) return;
+	try { importText(await f.text()); }
+	catch (err) { $('status').textContent = '读取文件失败'; }
+	e.target.value = '';
+};
+$('download').onclick = () => {
+	const blob = new Blob([prefix + JSON.stringify(data)], {type: 'text/plain;charset=utf-8'});
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = 'codex-theme.txt';
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+render();
+</script>
+</body>
+</html>

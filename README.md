@@ -26,3 +26,20 @@ Run `python check.py` with Python 3.8+ from this folder. No dependencies. The sc
 在本目录运行 `python check.py` 即可检查两套主题的 10 组对比度。结果仅针对纯色背景。
 
 MIT · Independent community project, unaffiliated with OpenAI.
+
+
+## 主题编辑器
+在浏览器本地打开 [editor.html](editor.html)。选择主题文件，或粘贴主题字符串后点击“导入文本”；用六个色块调整颜色，预览和文本随之更新。点击“下载主题”，再按上面的步骤导入 Codex。请先备份原主题。
+导入要求 light/dark 变体和六个 #RRGGBB 颜色；这不是完整格式校验。未编辑字段会保留，修改强调色会将 accentSource 设为 custom。手动修改文本后须先点击“导入文本”；导入失败不会更改当前预览。预览为示意，不会直接修改 Codex 配置，也不发送数据。
+
+## Theme editor
+Open [editor.html](editor.html) locally. Choose a theme file or paste a string and click “导入文本” (Import Text).
+Adjust six colors; text and preview update. Click “下载主题” (Download Theme), then import into Codex. Back up the original first.
+Import checks light/dark and six #RRGGBB colors, not the full schema. Other fields are retained; changing accent sets accentSource to custom.
+After editing text, import it first. Failed imports leave the preview unchanged. The preview is illustrative; no Codex settings are changed or data sent.
+
+## Editor manual checks / 编辑器手工检查
+1. Open editor.html locally: the dark preview and theme text should appear.
+2. Import light.txt and dark.txt via file and text; verify their colors and variants.
+3. Change a color; preview and text should update. Download and re-import: the color and unedited fields should remain.
+4. Import invalid text: expect an error and unchanged preview. Re-import a valid theme to recover.
