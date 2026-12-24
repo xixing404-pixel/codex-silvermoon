@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN" translate="no"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Silvermoon · 免费 Codex 主题编辑器。预览深浅主题，调整六种颜色，在浏览器内检查对比度并导出。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -41,7 +41,7 @@ function show(mode){
  });
  byId('title').textContent=dark?'月夜 · Moonlight':'银霜 · Frost';
  byId('ratio').textContent='正文 '+(dark?'14.78':'13.47')+'∶1';
- byId('start').href='editor.html'+(document.documentElement.lang==='en'?'?lang=en':'?lang=zh')+'#'+mode;
+ byId('start').href='editor.html'+(new URL(byId('start').href).searchParams.get('lang')==='en'?'?lang=en':'?lang=zh')+'#'+mode;
  for(const key of ['light','dark'])byId(key).setAttribute('aria-pressed',key===mode);
 }
 for(const key of ['light','dark'])byId(key).onclick=()=>show(key);
